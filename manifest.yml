@@ -31,7 +31,7 @@ app:
     memoryMB: 256
     architecture: arm64
   # Filled by `forge create` / `forge register` after Ethan logs in with his Atlassian API token.
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-APP-ID
+  id: ari:cloud:ecosystem::app/352b5cd4-a5c0-4c78-b5bf-7aeed30767a7
   compatibility:
     confluence:
       required: true
