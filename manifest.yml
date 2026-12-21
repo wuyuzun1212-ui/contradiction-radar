@@ -1,0 +1,39 @@
+modules:
+  macro:
+    - key: contradiction-radar-decision
+      resource: main
+      render: native
+      resolver:
+        function: resolver
+      title: Contradiction Radar — Decision
+      description: Record a decision and link a Jira issue; the issue panel flags Decided ≠ Building.
+  jira:issuePanel:
+    - key: contradiction-radar-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Contradiction Radar
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  # Filled by `forge create` / `forge register` after Ethan logs in with his Atlassian API token.
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-APP-ID
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
