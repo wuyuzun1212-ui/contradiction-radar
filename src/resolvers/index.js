@@ -1,12 +1,11 @@
-import Resolver from '@forge/resolver';
+import { makeResolver } from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { evaluate } from '../lib/rules.js';
 
-const resolver = new Resolver();
 const keyFor = (issueKey) => `decision:${String(issueKey || '').trim().toUpperCase()}`;
 
-resolver.define('saveDecision', async ({ payload, context }) => {
+async function saveDecision({ payload, context }) {
   const issueKey = String(payload.issueKey || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9]+-\d+$/.test(issueKey)) throw new Error('Enter a valid Jira issue key, e.g. PAY-12');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(payload.earliestShipDate || '')) throw new Error('Earliest ship date must be YYYY-MM-DD');
@@ -21,9 +20,9 @@ resolver.define('saveDecision', async ({ payload, context }) => {
   };
   await kvs.set(keyFor(issueKey), decision);
   return decision;
-});
+}
 
-resolver.define('getRadar', async ({ payload, context }) => {
+async function getRadar({ payload, context }) {
   const issueKey = String(payload?.issueKey || context?.extension?.issue?.key || '').trim().toUpperCase();
   if (!issueKey) return { status: 'unlinked', findings: [], decision: null, issue: null };
   const decision = await kvs.get(keyFor(issueKey));
@@ -44,6 +43,6 @@ resolver.define('getRadar', async ({ payload, context }) => {
     }
   } catch (_) { /* panel still renders decision evidence */ }
   return { ...evaluate(decision || null, issue), decision: decision || null, issue };
-});
+}
 
-export const handler = resolver.getDefinitions();
+export const handler = makeResolver({ saveDecision, getRadar });
